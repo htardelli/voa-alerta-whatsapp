@@ -4,11 +4,13 @@ from google.oauth2.service_account import Credentials
 import requests
 import time
 from unidecode import unidecode
+import os
+import json
 
 # CONFIGURAÇÕES
 SHEET_ID = '1jVFXULdV3ISRq4QuwOFvt0FYWe_9V4XgKH03BEdo7iU'
 SHEET_NAME = 'ALERTAS_AUTO'
-SERVICE_ACCOUNT_FILE = 'service_account.json'
+# SERVICE_ACCOUNT_FILE = 'service_account.json'  # removido, usaremos variável ambiente
 
 ZAPI_INSTANCE_ID = '3E52C6F5A4EF516BBB51166DEAE7FD59'
 ZAPI_TOKEN = 'DF13C18DE24DFADD2DC71A4B'
@@ -64,11 +66,14 @@ IMAGENS_DRIVE = {
     "FORTALEZA": "1p1WFcv06u0vg9AX9HkmtKgDnFXrgfsGp",
     "CARTAGENA": "1nzFTGEL1zZJK1NbPUyGBj5TGlZeLy0nr",
 }
+
 app = FastAPI()
 
 def get_gsheet():
     scopes = ["https://www.googleapis.com/auth/spreadsheets"]
-    creds = Credentials.from_service_account_file(SERVICE_ACCOUNT_FILE, scopes=scopes)
+    # Lê as credenciais da variável de ambiente
+    service_account_info = json.loads(os.environ["GOOGLE_SERVICE_ACCOUNT_JSON"])
+    creds = Credentials.from_service_account_info(service_account_info, scopes=scopes)
     client = gspread.authorize(creds)
     return client.open_by_key(SHEET_ID).worksheet(SHEET_NAME)
 
